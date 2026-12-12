@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import logging
 from collections.abc import Callable, Coroutine
 from typing import Any
 
@@ -12,6 +13,8 @@ from homeassistant.config_entries import ConfigFlowResult
 
 # The step a finished task goes on to, called without arguments once the flow
 # is back in charge. Bind arguments with functools.partial or a lambda.
+_LOGGER = logging.getLogger(__name__)
+
 type NextStep = Callable[[], Any]
 
 
@@ -60,7 +63,13 @@ class ProgressFlowMixin:
     ) -> ConfigFlowResult:
         """Go on to the step the finished task picked."""
         task, self._progress_task = self._progress_task, None
-        result = task.result()()
+        try:
+            next_step = task.result()
+        except Exception:
+            # Without this the flow would stay on a step that has no task left
+            _LOGGER.exception("The %s step failed", task.get_name())
+            return self.async_abort(reason="unknown")
+        result = next_step()
         if inspect.isawaitable(result):
             result = await result
         return result
