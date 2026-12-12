@@ -11,10 +11,10 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigFlowResult
 
-# The step a finished task goes on to, called without arguments once the flow
-# is back in charge. Bind arguments with functools.partial or a lambda.
 _LOGGER = logging.getLogger(__name__)
 
+# The step a finished task goes on to, called without arguments once the flow
+# is back in charge. Bind arguments with functools.partial or a lambda.
 type NextStep = Callable[[], Any]
 
 
@@ -48,7 +48,7 @@ class ProgressFlowMixin:
         if self._progress_task is None:
             task = self.hass.async_create_task(work(), f"openwrt {step_id}")
             if shield:
-                task = self.hass.async_create_task(_finish(task))
+                task = self.hass.async_create_task(_finish(task), f"openwrt {step_id}")
             self._progress_task = task
         if not self._progress_task.done():
             return self.async_show_progress(
