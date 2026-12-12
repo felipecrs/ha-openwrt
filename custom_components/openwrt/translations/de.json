@@ -10,11 +10,7 @@
         }
       },
       "discovery": {
-        "title": "Suche nach OpenWrt",
-        "description": "Scanne dein Netzwerk nach OpenWrt-Routern... {discovery_info}",
-        "data": {
-          "next": "Suche fortsetzen"
-        }
+        "title": "Suche nach OpenWrt"
       },
       "select_device": {
         "title": "Wähle deinen Router",
@@ -272,7 +268,7 @@
     },
     "progress": {
       "discovery": "Suche nach OpenWrt-Routern im Netzwerk. Das dauert einige Sekunden.",
-      "test_connection": "Anmeldung am Router und Abruf der Geräteinformationen. Antwortet der Router nicht, folgt eine Diagnose, die einige Minuten dauern kann.",
+      "test_connection": "Anmeldung am Router und Abruf der Geräteinformationen. Antwortet der Router nicht, folgt eine Diagnose, die bis zu einer Minute dauern kann.",
       "do_provision": "Der Benutzer homeassistant wird auf dem Router angelegt. Das kann bis zu einer Minute dauern.",
       "wait_new_user": "Warte, bis der Router die neue Anmeldung annimmt. Der Router startet zuerst einige Dienste neu, das kann bis zu zwei Minuten dauern.",
       "run_repair": "Der Router wird per SSH repariert. Die Installation eines Pakets kann einige Minuten dauern.",

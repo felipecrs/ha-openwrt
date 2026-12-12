@@ -1,4 +1,4 @@
-"""Every form field and select option a flow shows needs a label.
+"""Every form field, select option, progress dialog and menu choice needs a label.
 
 Without one, the frontend shows the raw key or value (e.g. "connection_type" or
 "discovery").
@@ -247,6 +247,33 @@ def _step_ids(func: ast.AST, step: ast.expr | None) -> list[str]:
 FIELDS = _form_fields()
 
 
+def _progress_and_menus() -> tuple[
+    set[tuple[str, str]], dict[tuple[str, str], set[str]]
+]:
+    """Find the progress dialogs and menus the flows show, by (section, step_id)."""
+    progress: set[tuple[str, str]] = set()
+    menus: dict[tuple[str, str], set[str]] = {}
+    for path in FLOW_FILES:
+        section = "options" if path.name.startswith("options") else "config"
+        for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(call, ast.Call):
+                continue
+            name = getattr(call.func, "attr", None)
+            if name == "_async_progress":
+                assert isinstance(call.args[0], ast.Constant), ast.dump(call.args[0])
+                progress.add((section, call.args[0].value))
+            elif name == "async_show_menu":
+                kwargs = {kw.arg: kw.value for kw in call.keywords}
+                options = _literal_strings(kwargs["menu_options"])
+                assert isinstance(kwargs["step_id"], ast.Constant), ast.dump(call)
+                assert options is not None, ast.dump(kwargs["menu_options"])
+                menus[(section, kwargs["step_id"].value)] = options
+    return progress, menus
+
+
+PROGRESS, MENUS = _progress_and_menus()
+
+
 def test_flows_offer_translated_selectors() -> None:
     """Guard against the AST scan silently finding nothing."""
     assert {
@@ -296,4 +323,36 @@ def test_every_offered_option_is_translated(path: Path) -> None:
         for value in values
         if value not in selectors.get(key, {}).get("options", {})
     }
+    assert not missing, f"{path.name} has no label for: {sorted(missing)}"
+
+
+def test_flows_show_progress_and_menus() -> None:
+    """Guard against the AST scan silently finding nothing."""
+    assert {
+        ("config", "test_connection"),
+        ("options", "options_do_redeploy_user"),
+    } <= PROGRESS
+    assert MENUS[("config", "deploy_failed")] == {
+        "do_deploy_mqtt_presence",
+        "mqtt_presence",
+    }
+
+
+@pytest.mark.parametrize("path", TRANSLATION_FILES, ids=lambda p: p.name)
+def test_every_progress_step_and_menu_is_labelled(path: Path) -> None:
+    """Progress dialogs have a title and text, and each menu choice a label."""
+    translations = json.loads(path.read_text(encoding="utf-8"))
+    missing = set()
+    for section, action in PROGRESS:
+        if action not in translations[section].get("progress", {}):
+            missing.add(f"{section}.progress.{action}")
+        if "title" not in translations[section]["step"].get(action, {}):
+            missing.add(f"{section}.step.{action}.title")
+    for (section, step), options in MENUS.items():
+        labels = translations[section]["step"].get(step, {}).get("menu_options", {})
+        missing |= {
+            f"{section}.step.{step}.menu_options.{option}"
+            for option in options
+            if option not in labels
+        }
     assert not missing, f"{path.name} has no label for: {sorted(missing)}"
