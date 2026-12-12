@@ -1,4 +1,4 @@
-"""Every form field, select option and menu option a flow shows needs a label.
+"""Every form field, select option, menu option and progress dialog needs a label.
 
 Without one, the frontend shows the raw key or value (e.g. "connection_type" or
 "discovery"). The reverse holds too: a label for a field or menu option no step
@@ -314,6 +314,21 @@ MENUS = _menus()
 FIELDS = _form_fields()
 
 
+def _progress_actions() -> set[tuple[str, str]]:
+    """Find the progress dialogs the flows show, by (section, step_id)."""
+    progress: set[tuple[str, str]] = set()
+    for path in FLOW_FILES:
+        section = "options" if path.name.startswith("options") else "config"
+        for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if getattr(getattr(call, "func", None), "attr", None) == "_async_progress":
+                assert isinstance(call.args[0], ast.Constant), ast.dump(call.args[0])
+                progress.add((section, call.args[0].value))
+    return progress
+
+
+PROGRESS = _progress_actions()
+
+
 def test_flows_offer_translated_selectors() -> None:
     """Guard against the AST scan silently finding nothing."""
     assert {
@@ -627,3 +642,24 @@ def test_every_raised_reason_is_translated() -> None:
         if key not in strings.get(section, {}).get(kind, {})
     ]
     assert not missing, f"strings.json lacks a translation for: {sorted(missing)}"
+
+
+def test_flows_show_progress() -> None:
+    """Guard against the AST scan silently finding nothing."""
+    assert {
+        ("config", "test_connection"),
+        ("options", "options_do_redeploy_user"),
+    } <= PROGRESS
+
+
+@pytest.mark.parametrize("path", TRANSLATION_FILES, ids=lambda p: p.name)
+def test_every_progress_step_is_labelled(path: Path) -> None:
+    """Each progress dialog has a title and a text under <section>.progress."""
+    translations = json.loads(path.read_text(encoding="utf-8"))
+    missing = set()
+    for section, action in PROGRESS:
+        if action not in translations[section].get("progress", {}):
+            missing.add(f"{section}.progress.{action}")
+        if "title" not in translations[section]["step"].get(action, {}):
+            missing.add(f"{section}.step.{action}.title")
+    assert not missing, f"{path.name} has no label for: {sorted(missing)}"

@@ -9,8 +9,7 @@
         }
       },
       "discovery": {
-        "title": "Searching for OpenWrt",
-        "description": "Scanning your network for OpenWrt routers... {discovery_info}"
+        "title": "Searching for OpenWrt"
       },
       "select_device": {
         "title": "Select Your Router",
@@ -290,7 +289,7 @@
     },
     "progress": {
       "discovery": "Looking for OpenWrt routers on your network. This takes a few seconds.",
-      "test_connection": "Logging in to the router and reading its details. If the router does not answer, a diagnostics run follows and this can take a few minutes.",
+      "test_connection": "Logging in to the router and reading its details. If the router does not answer, a diagnostics run follows and this can take up to a minute.",
       "do_provision": "Creating the homeassistant user on the router. This can take up to a minute.",
       "wait_new_user": "Waiting for the router to accept the new login. The router restarts some services first, so this can take up to two minutes.",
       "run_repair": "Repairing the router over SSH. Installing a package can take a few minutes.",

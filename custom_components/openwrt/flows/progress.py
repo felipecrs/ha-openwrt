@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from homeassistant.config_entries import ConfigFlowResult
@@ -34,7 +34,6 @@ class ProgressFlowMixin:
         self,
         step_id: str,
         work: Callable[[], Coroutine[Any, Any, NextStep]],
-        placeholders: Mapping[str, str] | None = None,
         *,
         shield: bool = False,
     ) -> ConfigFlowResult:
@@ -53,7 +52,6 @@ class ProgressFlowMixin:
                 step_id=step_id,
                 progress_action=step_id,
                 progress_task=self._progress_task,
-                description_placeholders=placeholders,
             )
         return self.async_show_progress_done(next_step_id="progress_done")
 
