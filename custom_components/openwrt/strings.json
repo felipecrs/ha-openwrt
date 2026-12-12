@@ -6,6 +6,9 @@
         "description": "Select the connection method for your OpenWrt router. [Learn more]({docs_url}).",
         "data": {
           "flow_type": "Setup Mode"
+        },
+        "data_description": {
+          "flow_type": "Automatic Discovery scans your network for OpenWrt routers. Manual Configuration lets you enter the router's address yourself."
         }
       },
       "discovery": {
@@ -241,7 +244,8 @@
         "data_description": {
           "mqtt_presence": "The router reports Wi-Fi joins and leaves over MQTT, and these replace the built-in device trackers.",
           "mqtt_broker": "The address the router uses to reach the broker. Don't use localhost: on the router, that is the router itself.",
-          "mqtt_username": "Leave empty with the Mosquitto broker app: Home Assistant then creates and manages a login for this router."
+          "mqtt_username": "Leave empty with the Mosquitto broker app: Home Assistant then creates and manages a login for this router.",
+          "mqtt_password": "Only used together with a username. Leave the field as it is to keep the stored password."
         }
       },
       "mqtt_zone": {
@@ -405,7 +409,8 @@
         "data_description": {
           "mqtt_presence": "The router reports Wi-Fi joins and leaves over MQTT, and these replace the built-in device trackers.",
           "mqtt_broker": "The address the router uses to reach the broker. Don't use localhost: on the router, that is the router itself.",
-          "mqtt_username": "Leave empty with the Mosquitto broker app: Home Assistant then creates and manages a login for this router."
+          "mqtt_username": "Leave empty with the Mosquitto broker app: Home Assistant then creates and manages a login for this router.",
+          "mqtt_password": "Only used together with a username. Leave the field as it is to keep the stored password."
         }
       },
       "options_do_deploy_mqtt_presence": {

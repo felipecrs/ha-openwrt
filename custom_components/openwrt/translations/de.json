@@ -6,6 +6,9 @@
         "description": "Wähle die Verbindungsmethode für deinen OpenWrt-Router aus. [Mehr erfahren]({docs_url}).",
         "data": {
           "flow_type": "Einrichtungs-Modus"
+        },
+        "data_description": {
+          "flow_type": "Die automatische Erkennung sucht in deinem Netzwerk nach OpenWrt-Routern. Bei der manuellen Konfiguration gibst du die Adresse des Routers selbst ein."
         }
       },
       "discovery": {
@@ -241,7 +244,8 @@
         "data_description": {
           "mqtt_presence": "Der Router meldet WLAN-Verbindungen und -Trennungen per MQTT, und diese ersetzen die eingebauten Geräte-Tracker.",
           "mqtt_broker": "Die Adresse, über die der Router den Broker erreicht. Nicht localhost verwenden: Auf dem Router ist das der Router selbst.",
-          "mqtt_username": "Mit der Mosquitto Broker App leer lassen: Home Assistant legt dann Zugangsdaten für diesen Router an und verwaltet sie."
+          "mqtt_username": "Mit der Mosquitto Broker App leer lassen: Home Assistant legt dann Zugangsdaten für diesen Router an und verwaltet sie.",
+          "mqtt_password": "Wird nur zusammen mit einem Benutzernamen verwendet. Lass das Feld unverändert, um das gespeicherte Passwort zu behalten."
         }
       },
       "mqtt_zone": {
@@ -405,7 +409,8 @@
         "data_description": {
           "mqtt_presence": "Der Router meldet WLAN-Verbindungen und -Trennungen per MQTT, und diese ersetzen die eingebauten Geräte-Tracker.",
           "mqtt_broker": "Die Adresse, über die der Router den Broker erreicht. Nicht localhost verwenden: Auf dem Router ist das der Router selbst.",
-          "mqtt_username": "Mit der Mosquitto Broker App leer lassen: Home Assistant legt dann Zugangsdaten für diesen Router an und verwaltet sie."
+          "mqtt_username": "Mit der Mosquitto Broker App leer lassen: Home Assistant legt dann Zugangsdaten für diesen Router an und verwaltet sie.",
+          "mqtt_password": "Wird nur zusammen mit einem Benutzernamen verwendet. Lass das Feld unverändert, um das gespeicherte Passwort zu behalten."
         }
       },
       "options_do_deploy_mqtt_presence": {
