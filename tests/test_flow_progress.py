@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ast
 import asyncio
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -183,3 +185,26 @@ async def test_new_login_that_never_works_goes_back_to_provisioning(
     assert result["step_id"] == "provision_user"
     assert result["errors"] == {"base": "invalid_auth"}
     assert login_flow._data["username"] == "homeassistant"
+
+
+def test_only_router_changing_steps_are_shielded() -> None:
+    """Closing the dialog must not cancel work that changes the router."""
+    flows = Path(__file__).parents[1] / "custom_components" / "openwrt" / "flows"
+    shielded, plain = set(), set()
+    for path in flows.glob("*.py"):
+        for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if getattr(getattr(call, "func", None), "attr", None) != "_async_progress":
+                continue
+            flag = any(
+                kw.arg == "shield" and getattr(kw.value, "value", None) is True
+                for kw in call.keywords
+            )
+            (shielded if flag else plain).add(call.args[0].value)
+    assert shielded == {
+        "do_provision",
+        "run_repair",
+        "do_deploy_mqtt_presence",
+        "options_do_deploy_mqtt_presence",
+        "options_do_redeploy_user",
+    }
+    assert plain == {"discovery", "test_connection", "wait_new_user"}
