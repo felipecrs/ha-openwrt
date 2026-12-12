@@ -74,6 +74,23 @@ async def test_progress_runs_the_work_once_and_goes_on() -> None:
     assert flow.runs == 2
 
 
+async def test_failed_work_aborts_the_flow(caplog) -> None:
+    """Work that raises ends the flow instead of leaving it on a dead step."""
+    flow = SlowFlow()
+
+    async def broken():
+        raise RuntimeError("boom")
+
+    first = await flow._async_progress("slow", broken)
+    await asyncio.wait({first["progress_task"]})
+    result = await flow.async_step_progress_done()
+
+    assert result["type"] == "ABORT"
+    assert result["reason"] == "unknown"
+    assert "boom" in caplog.text
+    assert flow._progress_task is None
+
+
 async def test_closing_the_flow_cancels_the_work() -> None:
     """Removing the flow cancels its progress task, and with it the work."""
     flow = SlowFlow()

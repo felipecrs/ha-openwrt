@@ -289,7 +289,8 @@
       "mqtt_remove_failed": "Could not remove MQTT presence from the router, so nothing was changed. Check the router's connection and try again.\n\n**Error:** {error}",
       "no_host": "Discovered device has no valid host address.",
       "not_openwrt": "Discovered device does not appear to be an OpenWrt router.",
-      "wrong_router": "The router at this address is not the one this entry was set up with. To add that router, set it up as a new entry."
+      "wrong_router": "The router at this address is not the one this entry was set up with. To add that router, set it up as a new entry.",
+      "unknown": "An unexpected error occurred. Check the Home Assistant log for details."
     },
     "progress": {
       "discovery": "Looking for OpenWrt routers on your network. This takes a few seconds.",
@@ -473,6 +474,9 @@
     },
     "error": {
       "mqtt_permission_missing": "The configured OpenWrt user lacks the necessary permissions to deploy the MQTT presence detection scripts (requires file.exec/sys.exec rights)."
+    },
+    "abort": {
+      "unknown": "An unexpected error occurred. Check the Home Assistant log for details."
     },
     "progress": {
       "options_do_deploy_mqtt_presence": "Deploying the presence detection scripts to your router. This may take a moment.",
