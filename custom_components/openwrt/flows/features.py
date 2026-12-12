@@ -471,7 +471,10 @@ class FeaturesFlowMixin:
                 self.hass, client, mqtt_config, tracked_devices, consider_home
             )
             if success:
-                return self._create_entry
+                # Save now: a reconfigure writes the entry at once, so a closed
+                # dialog can't leave the router on settings the entry lacks.
+                result = await self._create_entry()
+                return lambda: result
             # Leave nothing behind in case the user gives up or turns it off.
             # A reconfigured entry keeps its deployment: the old service may
             # still run, though the failed deploy has rewritten its settings.

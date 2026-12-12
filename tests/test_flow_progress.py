@@ -225,3 +225,28 @@ def test_only_router_changing_steps_are_shielded() -> None:
         "options_do_redeploy_user",
     }
     assert plain == {"discovery", "test_connection", "wait_new_user"}
+
+
+async def test_deployment_saves_the_entry_even_if_the_dialog_closes(login_flow) -> None:
+    """The shielded work saves the entry itself: a closed dialog never resumes."""
+    saved = MagicMock(name="saved")
+    create_entry = AsyncMock(return_value=saved)
+    with (
+        patch.object(login_flow, "_create_entry", create_entry),
+        patch(
+            "custom_components.openwrt.flows.features._build_mqtt_deploy_args",
+            return_value=({}, [], 0),
+        ),
+        patch(
+            "custom_components.openwrt.flows.features.create_client",
+            MagicMock(return_value=AsyncMock()),
+        ),
+        patch(
+            "custom_components.openwrt.helpers.mqtt_presence.async_deploy_mqtt_presence",
+            AsyncMock(return_value=(True, None)),
+        ),
+    ):
+        next_step = await login_flow._async_deploy_mqtt_presence()
+
+    create_entry.assert_awaited_once()
+    assert next_step() is saved
